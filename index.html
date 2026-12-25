@@ -2220,7 +2220,8 @@
       btn.disabled = true;
       btn.textContent = 'Creating account…';
       try {
-        const data = await supabaseFetch('/auth/v1/signup', {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const data = await supabaseFetch('/auth/v1/signup?redirect_to=' + encodeURIComponent(redirectTo), {
           method: 'POST', body: JSON.stringify({ email, password }),
         }, false);
         document.getElementById('authPassword').value = '';
@@ -2277,6 +2278,22 @@
 
     // ==================== INITIALIZE ====================
     window.addEventListener('DOMContentLoaded', async () => {
+      // Email-confirmation links return here with tokens (or an error) in the hash.
+      if (window.location.hash.includes('access_token=') || window.location.hash.includes('error=')) {
+        const hash = new URLSearchParams(window.location.hash.slice(1));
+        if (hash.get('access_token')) {
+          setSession({
+            access_token: hash.get('access_token'),
+            refresh_token: hash.get('refresh_token'),
+            user: null,
+            expires_at: Math.floor(Date.now() / 1000) + (parseInt(hash.get('expires_in') || '3600', 10) || 3600),
+          });
+          showToast('Email confirmed — signed in', 'success');
+        } else if (hash.get('error')) {
+          showToast('That confirmation link expired. Sign in, or create the account again to get a fresh link.', 'error');
+        }
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       updateAuthUi();
       switchTab(state.activeTab || 'dashboard');
       if (isCloudConfigured() && (getSession()?.access_token || getSession()?.refresh_token)) {
