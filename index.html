@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Work Log &amp; Salary Tracker (Template)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ExcelJS 4.4.0 CDN for richly formatted 30-Day HR Excel (.xlsx) Export -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col lg:flex-row antialiased">
+
+  <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+  <aside class="w-full lg:w-64 bg-slate-900 text-slate-100 flex-shrink-0 flex flex-col justify-between lg:min-h-screen shadow-xl z-20">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-4 lg:p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight text-white leading-tight">Smart Work Log — Template</h1>
+            <p class="text-[11px] text-slate-400 font-medium">Salary V1 &amp; 30-Day HR</p>
+          </div>
+        </div>
+        <!-- Mobile Quick Add Button -->
+        <button onclick="openDayModal()" class="lg:hidden px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1 transition">
+          <span>+ Add Day</span>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible" id="mainNav">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition whitespace-nowrap w-full text-left">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-tab="worklog" onclick="switchTab('worklog')" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition whitespace-nowrap w-full text-left">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Work Log</span>
+          <span id="navLogCount" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">0</span>
+        </button>
+
+        <button data-tab="salary" onclick="switchTab('salary')" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition whitespace-nowrap w-full text-left">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Salary V1</span>
+        </button>
+
+        <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition whitespace-nowrap w-full text-left">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Settings &amp; History</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer Actions (Desktop) -->
+    <div class="hidden lg:block p-4 border-t border-slate-800 space-y-2.5">
+      <button onclick="openDayModal()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Add New Day</span>
+      </button>
+      <button onclick="exportHRExcel()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Export 30-Day HR</span>
+      </button>
+      <p class="text-[11px] text-slate-400 text-center pt-1">HR export excludes all salary data</p>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sticky top-0 z-10">
+      <div>
+        <h2 id="pageTitle" class="text-xl font-bold text-slate-900 tracking-tight">Dashboard</h2>
+        <p id="pageSubtitle" class="text-xs text-slate-500 mt-0.5">Live overview of your 30-day cycle (22 Paid + 8 Rolled)</p>
+      </div>
+
+      <!-- Global Period Selector & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+          <label for="globalPeriodSelect" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Period:</label>
+          <select id="globalPeriodSelect" onchange="changeSelectedPeriod(this.value)" class="bg-transparent text-sm font-bold text-slate-800 focus:outline-none cursor-pointer pr-1"></select>
+        </div>
+
+        <button onclick="exportHRExcel()" class="lg:hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>HR Excel</span>
+        </button>
+
+        <span id="syncStatus" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600">Signed out</span>
+        <button id="signInHeaderBtn" onclick="openAuthGate()" class="hidden px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">Sign in</button>
+        <button id="signOutBtn" onclick="signOut()" class="hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">Sign out</button>
+
+        <button onclick="exportBackupJSON()" title="Download JSON Backup" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <div id="cloudBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">Local mode: your data is stored only in this browser. Optional cloud sync stays off until you create your own separate cloud project and fill in its public config values (see README).</div>
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Grand Total Payable -->
+          <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Grand Total Payable</span>
+              <span class="p-2 rounded-xl bg-white/10 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1"/></svg>
+              </span>
+            </div>
+            <div id="kpiGrandTotal" class="text-3xl font-extrabold mt-3 tracking-tight">0.00</div>
+            <div id="kpiGrandSub" class="text-xs text-slate-300 mt-1.5">Salary V1 + School Bonus</div>
+          </div>
+
+          <!-- KPI 2: 30-Day Sheet Count (22 Paid + 8 Rolled) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">30-Day Sheet Count</span>
+              <span id="kpiStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">In Progress</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-3">
+              <span id="kpiSheetTotal" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span id="kpiSheetTarget" class="text-sm font-semibold text-slate-400">/ 30 days</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden flex">
+              <div id="kpiProgressBar" class="bg-blue-600 h-2 transition-all duration-500" style="width: 0%"></div>
+              <div id="kpiRollProgressBar" class="bg-amber-500 h-2 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div id="kpiDaysRemaining" class="text-xs text-slate-500 mt-1.5">0 / 22 Paid &bull; 0 / 8 Rolled</div>
+          </div>
+
+          <!-- KPI 3: Rolled to Next Month (Days 23-30) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rolled to Next Month</span>
+              <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-3">
+              <span id="kpiCarryCount" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span id="kpiCarryBasis" class="text-sm font-semibold text-slate-400">/ 8 days</span>
+            </div>
+            <div id="kpiCarrySub" class="text-xs text-slate-500 mt-2">Days 23–30 carry forward automatically</div>
+          </div>
+
+          <!-- KPI 4: School & Extra Hours -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid Period Activity</span>
+              <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div id="kpiExtraHrs" class="text-base font-bold text-slate-900">0</div>
+                <div class="text-[10px] font-medium text-slate-500">Extra Hrs</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div id="kpiTotalSessions" class="text-base font-bold text-slate-900">0</div>
+                <div class="text-[10px] font-medium text-slate-500">Sessions</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div id="kpiSchoolHrs" class="text-base font-bold text-slate-900">0</div>
+                <div class="text-[10px] font-medium text-slate-500">School Hrs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Salary Breakdown Visual + Quick Actions & Recent Entries -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Salary Breakdown Card -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Salary V1 Breakdown</h3>
+                <p id="dashPeriodDateRange" class="text-xs text-slate-500 mt-0.5">Pro-rata hourly session &amp; school bonus rates</p>
+              </div>
+              <button onclick="switchTab('salary')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                <span>Edit Rates</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <!-- Visual Stacked Bar -->
+            <div class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex mb-6" id="dashSalaryBar"></div>
+
+            <!-- Breakdown Rows -->
+            <div class="space-y-3" id="dashBreakdownList"></div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-900">Grand Total Payable</span>
+              <span id="dashGrandTotalRow" class="text-xl font-extrabold text-emerald-600">0.00</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Recent Entries -->
+          <div class="space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Quick Actions</h3>
+              <div class="space-y-2.5">
+                <button onclick="openDayModal()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  <span>+ Add New Day</span>
+                </button>
+                <button onclick="exportHRExcel()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>Export 30-Day HR Excel (.xlsx)</span>
+                </button>
+                <button onclick="exportBackupJSON()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                  <span>Backup Data (JSON)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recent Entries Mini-List -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-900">Latest Logged Days</h3>
+                <button onclick="switchTab('worklog')" class="text-xs font-semibold text-blue-600 hover:underline">View All</button>
+              </div>
+              <div id="dashRecentList" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WORK LOG (30-DAY STRUCTURE) ==================== -->
+      <section id="tab-worklog" class="tab-section hidden space-y-5">
+        <!-- Toolbar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="logSearchInput" oninput="renderWorkLog()" type="text" placeholder="Search date, day, location, notes..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+
+            <select id="logLocationFilter" onchange="renderWorkLog()" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">All Locations</option>
+            </select>
+
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="toggleEmptySlots" onchange="renderWorkLog()" class="rounded text-blue-600 focus:ring-blue-500" />
+              <span>Show Empty Slots (1–30)</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="exportHRExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Export 30-Day HR</span>
+            </button>
+            <button onclick="openDayModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>+ Add New Day</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION A: PAID WORKING DAYS (DAY ID 01 - 22) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="secATitle" class="text-sm font-bold tracking-wide">SECTION A: PAID WORKING DAYS (DAY ID 01 – 22)</h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">Used for Salary V1 calculation &bull; Rows with notes are bolded &amp; highlighted</p>
+            </div>
+            <span id="secABadge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-600 text-white">0 / 22 logged</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-3 text-center">Day ID</th>
+                  <th class="py-3 px-3">Day</th>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-3">Location</th>
+                  <th class="py-3 px-3 text-right">Extra Hrs</th>
+                  <th class="py-3 px-3 text-right">Sess &le;3</th>
+                  <th class="py-3 px-3 text-right">Sess &ge;4</th>
+                  <th class="py-3 px-3 text-right">School Min</th>
+                  <th class="py-3 px-3 text-right">School Hrs</th>
+                  <th class="py-3 px-3">Cycle Status</th>
+                  <th class="py-3 px-3 min-w-[200px]">Notes</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="paidTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              <tfoot id="paidTableFoot" class="bg-blue-50/70 border-t-2 border-slate-300 font-bold text-sm text-slate-900"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION B: ROLLED TO NEXT MONTH (DAY ID 23 - 30) -->
+        <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-amber-700 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="secBTitle" class="text-sm font-bold tracking-wide">SECTION B: ROLLED TO NEXT MONTH — CARRY-FORWARD (DAY ID 23 – 30)</h3>
+              <p class="text-[11px] text-amber-100 mt-0.5">Automatically becomes Days 01–08 (Carried In) of the next period</p>
+            </div>
+            <span id="secBBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-900/60 text-amber-100">0 / 8 logged</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-amber-50/60 border-b border-amber-200 text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                  <th class="py-2.5 px-3 text-center">Day ID</th>
+                  <th class="py-2.5 px-3">Day</th>
+                  <th class="py-2.5 px-4">Date</th>
+                  <th class="py-2.5 px-3">Location</th>
+                  <th class="py-2.5 px-3 text-right">Extra Hrs</th>
+                  <th class="py-2.5 px-3 text-right">Sess &le;3</th>
+                  <th class="py-2.5 px-3 text-right">Sess &ge;4</th>
+                  <th class="py-2.5 px-3 text-right">School Min</th>
+                  <th class="py-2.5 px-3 text-right">School Hrs</th>
+                  <th class="py-2.5 px-3">Cycle Status</th>
+                  <th class="py-2.5 px-3 min-w-[200px]">Notes</th>
+                  <th class="py-2.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rolledTableBody" class="divide-y divide-amber-100 text-sm"></tbody>
+              <tfoot id="rolledTableFoot" class="bg-amber-50 border-t-2 border-amber-300 font-bold text-sm text-amber-950"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 30-DAY SHEET TOTAL SUMMARY BAR -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div id="sheetTotalTitle" class="text-sm font-bold uppercase tracking-wider text-blue-300">30-Day Sheet Total (22 Paid + 8 Carry-Forward)</div>
+            <div class="text-xs text-slate-400 mt-0.5">Combined attendance &amp; session totals for the selected period sheet</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+            <div class="bg-white/10 rounded-xl px-3 py-2">
+              <div id="sum30Days" class="text-base font-extrabold">0 / 30</div>
+              <div class="text-[10px] text-slate-300 uppercase">Days Logged</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2">
+              <div id="sum30Extra" class="text-base font-extrabold">0.00</div>
+              <div class="text-[10px] text-slate-300 uppercase">Extra Hrs</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2">
+              <div id="sum30S3" class="text-base font-extrabold">0</div>
+              <div class="text-[10px] text-slate-300 uppercase">Sess &le;3</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2">
+              <div id="sum30S4" class="text-base font-extrabold">0</div>
+              <div class="text-[10px] text-slate-300 uppercase">Sess &ge;4</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 col-span-2 sm:col-span-1">
+              <div id="sum30School" class="text-base font-extrabold">0.00 h</div>
+              <div class="text-[10px] text-slate-300 uppercase">School Hrs</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SALARY V1 ==================== -->
+      <section id="tab-salary" class="tab-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Salary V1 Calculation Engine</h3>
+            <p class="text-xs text-slate-500">Edit any soft-blue assumption cell below — derived rates &amp; totals recalculate instantly (strictly from the 22 Paid Days).</p>
+          </div>
+          <span id="salPeriodBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Period 1</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left: Editable Assumptions (Blue Inputs) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="text-sm font-bold text-slate-900">1. Editable Assumptions</h4>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Safe to Modify</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Basic Salary (22-Day Basis)</label>
+                <input type="number" step="100" min="0" id="inp_basicSalary" onchange="updateAssumption('basicSalary', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Overtime Multiplier</label>
+                <input type="number" step="0.25" min="0" id="inp_overtimeMultiplier" onchange="updateAssumption('overtimeMultiplier', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Days per Month (Hourly Rate)</label>
+                <input type="number" step="1" min="1" id="inp_daysPerMonth" onchange="updateAssumption('daysPerMonth', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hours per Day</label>
+                <input type="number" step="0.5" min="1" id="inp_hoursPerDay" onchange="updateAssumption('hoursPerDay', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hours per Session</label>
+                <input type="number" step="0.5" min="0.5" id="inp_hoursPerSession" onchange="updateAssumption('hoursPerSession', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Session Bonus Basis (Hours)</label>
+                <input type="number" step="1" min="1" id="inp_sessionBonusBasisHrs" onchange="updateAssumption('sessionBonusBasisHrs', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bonus per Basis (Students &lt; 4)</label>
+                <input type="number" step="10" min="0" id="inp_bonusUnder4" onchange="updateAssumption('bonusUnder4', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bonus per Basis (Students &ge; 4)</label>
+                <input type="number" step="10" min="0" id="inp_bonus4Plus" onchange="updateAssumption('bonus4Plus', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">School Bonus Amount</label>
+                <input type="number" step="10" min="0" id="inp_schoolBonusAmount" onchange="updateAssumption('schoolBonusAmount', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">School Bonus Basis (Hours)</label>
+                <input type="number" step="1" min="1" id="inp_schoolBonusBasisHrs" onchange="updateAssumption('schoolBonusBasisHrs', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Derived Rates & Pay Breakdown -->
+          <div class="space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 mb-2">2. Derived Rates (Automatic)</h4>
+              <div id="salDerivedRates" class="divide-y divide-slate-100 text-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 mb-2">3. Period Totals (Paid Days Only)</h4>
+              <div id="salPeriodTotals" class="divide-y divide-slate-100 text-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 mb-2">4. Pay Breakdown (Pro-Rata Hourly)</h4>
+              <div id="salPayBreakdown" class="divide-y divide-slate-100 text-sm"></div>
+              <div class="mt-4 p-4 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                <span class="text-sm font-bold">GRAND TOTAL PAYABLE</span>
+                <span id="salGrandTotal" class="text-2xl font-extrabold text-emerald-400">0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & HISTORY ==================== -->
+      <section id="tab-settings" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Cycle & Period Settings -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+            <h3 class="text-base font-bold text-slate-900">Cycle &amp; Period Configuration</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Salary Basis Days (Paid)</label>
+                <input type="number" min="1" max="60" id="set_salaryBasisDays" onchange="updateSetting('salaryBasisDays', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-[11px] text-slate-400 mt-1">Example default only — set this to your own contract</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Carry-Forward Days (Rolled)</label>
+                <input type="number" min="0" max="30" id="set_carryForwardDays" onchange="updateSetting('carryForwardDays', this.value)" class="w-full px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-[11px] text-slate-400 mt-1">Example default only — set this to your own contract</p>
+              </div>
+            </div>
+
+            <!-- Period Label Editor -->
+            <div class="pt-3 border-t border-slate-100">
+              <label class="block text-xs font-semibold text-slate-600 mb-2">Rename Selected Period Label</label>
+              <div class="flex gap-2">
+                <input type="text" id="set_periodLabelInput" placeholder="e.g., Month name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <button onclick="savePeriodLabel()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Save Label</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Locations Manager -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Locations Manager</h3>
+            <p class="text-xs text-slate-500">Manage the dropdown locations available when logging daily work.</p>
+            <div class="flex gap-2">
+              <input type="text" id="newLocationInput" placeholder="Add new location (e.g., Branch, Remote)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button onclick="addLocationFromSettings()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">+ Add</button>
+            </div>
+            <div id="locationsList" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Period History Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Automatic Period History</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Every 22 paid working days automatically forms a new period without losing history or double counting.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Period</th>
+                  <th class="py-3 px-4">Date Range</th>
+                  <th class="py-3 px-3 text-center">Paid (+Rolled)</th>
+                  <th class="py-3 px-3 text-right">Extra Hrs</th>
+                  <th class="py-3 px-3 text-right">Sessions (&le;3 / &ge;4)</th>
+                  <th class="py-3 px-3 text-right">School Hrs</th>
+                  <th class="py-3 px-3 text-right">Salary V1</th>
+                  <th class="py-3 px-3 text-right">School Bonus</th>
+                  <th class="py-3 px-4 text-right">Grand Total</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="periodHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Data Management (Backup / Import / Reset) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Data Backup &amp; Restore</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Export your full tracker as JSON for safekeeping, restore a previous backup, or reset everything to empty defaults.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Export JSON</button>
+            <label class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold cursor-pointer transition">
+              <span>Import JSON</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button onclick="confirmResetDefaults()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">Reset to Default</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT DAY ==================== -->
+  <div id="dayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold">+ Add New Working Day</h3>
+          <p class="text-xs text-slate-300">Auto-assigns Day ID, Day Name, Period # &amp; School Hours</p>
+        </div>
+        <button onclick="closeDayModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="dayForm" onsubmit="saveDayEntry(event)" class="p-6 space-y-4">
+        <input type="hidden" id="entryId" />
+
+        <!-- Duplicate Date Warning -->
+        <div id="duplicateWarning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2">
+          <span>An entry for this date already exists.</span>
+          <button type="button" onclick="loadExistingDateForEdit()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 whitespace-nowrap">Edit Existing</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date <span class="text-rose-500">*</span></label>
+            <input type="date" id="f_date" required onchange="checkDuplicateDate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div id="f_dayPreview" class="text-[11px] text-slate-500 mt-1 font-medium"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Location <span class="text-rose-500">*</span></label>
+            <select id="f_location" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+            <div class="mt-1.5 flex gap-1.5">
+              <input type="text" id="f_inlineLoc" placeholder="+ Add new location" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500" />
+              <button type="button" onclick="addInlineLocation()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Hours</label>
+            <input type="number" id="f_extraHours" step="0.25" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sessions (&le; 3)</label>
+            <input type="number" id="f_sessionsUnder4" step="1" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sessions (&ge; 4)</label>
+            <input type="number" id="f_sessions4Plus" step="1" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">School Sessions (Minutes)</label>
+            <span id="f_schoolPreview" class="text-xs font-bold text-blue-600">= 0.00 hours</span>
+          </div>
+          <input type="number" id="f_schoolMinutes" step="1" min="0" value="0" oninput="updateSchoolPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional — rows with notes are bolded in HR Export)</label>
+          <textarea id="f_notes" rows="2" placeholder="Any details or adjustments for this day..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeDayModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Cancel</button>
+          <button type="submit" id="saveDayBtn" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">Save Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIGN-IN GATE ==================== -->
+  <div id="authGate" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Smart Work Log</h3>
+        <p class="text-xs text-slate-500 mt-1">Sign in to your own cloud project, or create your account the first time. Your work log then syncs privately between your devices. You can also close this and keep using the app locally.</p>
+      </div>
+      <form id="signInForm" onsubmit="signIn(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input type="email" id="authEmail" required autocomplete="email" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="authPassword" required autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="authError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+        <button type="submit" id="signInBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Sign in</button>
+        <button type="button" id="signUpBtn" onclick="signUp()" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition">Create account</button>
+        <button type="button" id="authCloseBtn" onclick="closeAuthGate()" class="hidden w-full py-2 rounded-xl text-slate-500 hover:text-slate-800 text-xs font-semibold transition">Continue without signing in</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const APP_VARIANT = 'template';
+    const REQUIRE_SIGN_IN_WHEN_CONFIGURED = false;
+    const STORAGE_KEY = 'smart_work_log_template_v1_state';
+
+    // Clean template defaults: no entries, no one's locations, no period
+    // labels, and NO salary-calculation details. Every contract differs, so
+    // each user enters their own rates in Salary V1. The paid/rolled cycle
+    // numbers are editable example defaults only.
+    const DEFAULT_STATE = {
+      entries: [],
+      settings: {
+        salaryBasisDays: 22,
+        carryForwardDays: 8,
+        locations: ['Location A', 'Location B'],
+        periodLabels: {},
+      },
+      assumptions: {
+        basicSalary: 0,
+        daysPerMonth: 0,
+        hoursPerDay: 0,
+        overtimeMultiplier: 0,
+        hoursPerSession: 0,
+        sessionBonusBasisHrs: 0,
+        bonusUnder4: 0,
+        bonus4Plus: 0,
+        schoolBonusAmount: 0,
+        schoolBonusBasisHrs: 0,
+      },
+      selectedPeriod: 1,
+      activeTab: 'dashboard',
+    };
+
+    // Cloud sync uses THIS APP'S OWN separate Supabase project (never
+    // shared with any other app). Fill in the two PUBLIC values from that
+    // project's settings after creating it:
+    //   url     -> Project URL
+    //   anonKey -> anon / publishable key (safe in the client ONLY because
+    //              Row Level Security isolates each user's row)
+    // The service_role key and the database password must NEVER appear
+    // here. While both values are empty the app runs fully locally.
+    const SUPABASE_CONFIG = { url: '', anonKey: '' };
+    const SESSION_KEY = 'smart_work_log_template_supabase_session_v1';
+    const SYNC_META_KEY = 'smart_work_log_template_sync_meta_v1';
+
+    let state = loadState();
+    let confirmCallback = null;
+
+    // ==================== HELPERS ====================
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getDayName(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-').map(Number);
+      if (parts.length !== 3) return '';
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-US', { weekday: 'long' });
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function fmtNum(val, decimals = 2) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function fmtMoney(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getPeriodLabel(p) {
+      const custom = state.settings.periodLabels && state.settings.periodLabels[p];
+      return custom ? `Period ${p} — ${custom}` : `Period ${p}`;
+    }
+
+    // ==================== STATE PERSISTENCE ====================
+    function normalizeState(parsed) {
+      const base = cloneObj(DEFAULT_STATE);
+      if (!parsed || typeof parsed !== 'object') return base;
+      const merged = {
+        ...base,
+        ...parsed,
+        entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        assumptions: { ...base.assumptions, ...(parsed.assumptions || {}) },
+      };
+      if (!Array.isArray(merged.settings.locations) || !merged.settings.locations.length) {
+        merged.settings.locations = cloneObj(DEFAULT_STATE.settings.locations);
+      }
+      if (!merged.settings.periodLabels || typeof merged.settings.periodLabels !== 'object') {
+        merged.settings.periodLabels = {};
+      }
+      merged.selectedPeriod = Math.max(1, Number(merged.selectedPeriod) || 1);
+      if (!['dashboard', 'worklog', 'salary', 'settings'].includes(merged.activeTab)) {
+        merged.activeTab = 'dashboard';
+      }
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneObj(DEFAULT_STATE);
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return cloneObj(DEFAULT_STATE);
+      }
+    }
+
+    // Local write is immediate (offline cache). Unless localOnly, a cloud
+    // upsert is scheduled (debounced) when signed in.
+    function saveState(options = {}) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+      if (!options.localOnly) scheduleCloudSync();
+    }
+
+    // ==================== CORE ENGINE: 30-DAY SLICING & SALARY V1 ====================
+    function getSortedEntries() {
+      return [...state.entries]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(entry => ({
+          ...entry,
+          dayName: getDayName(entry.date),
+          schoolHours: (Number(entry.schoolMinutes) || 0) / 60,
+        }));
+    }
+
+    function getEnrichedEntries() {
+      const basis = Math.max(1, Number(state.settings.salaryBasisDays) || 22);
+      const sorted = getSortedEntries();
+      return sorted.map((entry, idx) => ({
+        ...entry,
+        periodNo: Math.floor(idx / basis) + 1,
+        dayInPeriod: (idx % basis) + 1,
+      }));
+    }
+
+    function getPeriodForEntryId(id) {
+      const basis = Math.max(1, Number(state.settings.salaryBasisDays) || 22);
+      const idx = getSortedEntries().findIndex(e => e.id === id);
+      return idx === -1 ? null : Math.floor(idx / basis) + 1;
+    }
+
+    function getPeriodSheetData(periodNo) {
+      const basis = Math.max(1, Number(state.settings.salaryBasisDays) || 22);
+      const cfDays = Math.max(0, Number(state.settings.carryForwardDays ?? 8));
+      const sheetTotal = basis + cfDays;
+      const sorted = getSortedEntries();
+      const start = (periodNo - 1) * basis;
+
+      const paidEntries = sorted.slice(start, start + basis).map((e, i) => ({
+        ...e,
+        dayIdNum: i + 1,
+        dayIdStr: String(i + 1).padStart(2, '0'),
+        cycleStatus: (periodNo >= 2 && i < cfDays) ? 'Carried In (Paid)' : 'Paid (Current)',
+        isCarriedIn: periodNo >= 2 && i < cfDays,
+        isRolled: false,
+      }));
+
+      const rolledEntries = sorted.slice(start + basis, start + basis + cfDays).map((e, i) => ({
+        ...e,
+        dayIdNum: basis + i + 1,
+        dayIdStr: String(basis + i + 1).padStart(2, '0'),
+        cycleStatus: 'Rolled to Next Month',
+        isCarriedIn: false,
+        isRolled: true,
+      }));
+
+      return { basis, cfDays, sheetTotal, paidEntries, rolledEntries };
+    }
+
+    function getTotalPeriods(enriched) {
+      const maxP = enriched.reduce((acc, e) => Math.max(acc, e.periodNo), 1);
+      return Math.max(maxP, state.selectedPeriod || 1);
+    }
+
+    function calculatePeriodSalary(periodNo) {
+      const a = state.assumptions;
+      const { basis, cfDays, sheetTotal, paidEntries, rolledEntries } = getPeriodSheetData(periodNo);
+
+      const daysLogged = paidEntries.length;
+      const rolledLogged = rolledEntries.length;
+      const totalExtraHours = paidEntries.reduce((s, e) => s + (Number(e.extraHours) || 0), 0);
+      const totalSessionsUnder4 = paidEntries.reduce((s, e) => s + (Number(e.sessionsUnder4) || 0), 0);
+      const totalSessions4Plus = paidEntries.reduce((s, e) => s + (Number(e.sessions4Plus) || 0), 0);
+      const totalSchoolMinutes = paidEntries.reduce((s, e) => s + (Number(e.schoolMinutes) || 0), 0);
+      const totalSchoolHours = totalSchoolMinutes / 60;
+
+      // Derived Rates
+      const hourlyRate = a.daysPerMonth > 0 && a.hoursPerDay > 0 ? a.basicSalary / a.daysPerMonth / a.hoursPerDay : 0;
+      const overtimeRate = hourlyRate * a.overtimeMultiplier;
+      const sessionHourlyUnder4 = a.sessionBonusBasisHrs > 0 ? a.bonusUnder4 / a.sessionBonusBasisHrs : 0;
+      const sessionHourly4Plus = a.sessionBonusBasisHrs > 0 ? a.bonus4Plus / a.sessionBonusBasisHrs : 0;
+      const schoolHourlyRate = a.schoolBonusBasisHrs > 0 ? a.schoolBonusAmount / a.schoolBonusBasisHrs : 0;
+
+      // Pay Breakdown (Pro-Rata Hourly — strictly from the 22 Paid Days)
+      const extraHoursPay = totalExtraHours * overtimeRate;
+      const sessionHoursUnder4 = totalSessionsUnder4 * a.hoursPerSession;
+      const sessionBonusUnder4 = sessionHoursUnder4 * sessionHourlyUnder4;
+      const sessionHours4Plus = totalSessions4Plus * a.hoursPerSession;
+      const sessionBonus4Plus = sessionHours4Plus * sessionHourly4Plus;
+
+      const totalSalaryV1 = a.basicSalary + extraHoursPay + sessionBonusUnder4 + sessionBonus4Plus;
+      const schoolSessionBonus = totalSchoolHours * schoolHourlyRate;
+      const grandTotalPayable = totalSalaryV1 + schoolSessionBonus;
+
+      const startDate = paidEntries.length ? paidEntries[0].date : null;
+      const endDate = paidEntries.length ? paidEntries[paidEntries.length - 1].date : null;
+
+      return {
+        periodNo,
+        basis,
+        cfDays,
+        sheetTotal,
+        periodEntries: paidEntries,
+        rolledEntries,
+        carryForwardCount: rolledLogged,
+        daysLogged,
+        startDate,
+        endDate,
+        totalExtraHours,
+        totalSessionsUnder4,
+        totalSessions4Plus,
+        totalSchoolMinutes,
+        totalSchoolHours,
+        hourlyRate,
+        overtimeRate,
+        sessionHourlyUnder4,
+        sessionHourly4Plus,
+        schoolHourlyRate,
+        extraHoursPay,
+        sessionHoursUnder4,
+        sessionBonusUnder4,
+        sessionHours4Plus,
+        sessionBonus4Plus,
+        totalSalaryV1,
+        schoolSessionBonus,
+        grandTotalPayable,
+      };
+    }
+
+    // ==================== NAVIGATION & RENDERING ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState({ localOnly: true });
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`tab-${tab}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-blue-600', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-md', isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+        btn.classList.toggle('hover:bg-slate-800', !isActive);
+        btn.classList.toggle('hover:text-white', !isActive);
+      });
+
+      const titles = {
+        dashboard: ['Dashboard', 'Live overview of your 30-day cycle (22 Paid + 8 Rolled)'],
+        worklog: ['Work Log', '30-day sheet view (Days 01–22 Paid + Days 23–30 Rolled to Next Month)'],
+        salary: ['Salary V1 Calculator', 'Pro-rata hourly session rates with editable assumptions'],
+        settings: ['Settings & History', 'Configure cycle length, locations, period labels, and backups'],
+      };
+      document.getElementById('pageTitle').textContent = titles[tab][0];
+      document.getElementById('pageSubtitle').textContent = titles[tab][1];
+
+      renderAll();
+    }
+
+    function changeSelectedPeriod(val) {
+      state.selectedPeriod = Number(val) || 1;
+      saveState({ localOnly: true });
+      renderAll();
+    }
+
+    function renderAll() {
+      const enriched = getEnrichedEntries();
+      const totalPeriods = getTotalPeriods(enriched);
+      const calc = calculatePeriodSalary(state.selectedPeriod);
+
+      document.getElementById('navLogCount').textContent = enriched.length;
+
+      const sel = document.getElementById('globalPeriodSelect');
+      sel.innerHTML = '';
+      for (let p = 1; p <= totalPeriods; p++) {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = getPeriodLabel(p);
+        if (p === state.selectedPeriod) opt.selected = true;
+        sel.appendChild(opt);
+      }
+
+      renderDashboard(enriched, calc);
+      renderWorkLog();
+      renderSalaryV1(calc);
+      renderSettings(totalPeriods);
+    }
+
+    // ==================== RENDER: DASHBOARD ====================
+    function renderDashboard(enriched, calc) {
+      const { basis, cfDays, sheetTotal, daysLogged, carryForwardCount } = calc;
+      const totalSheetLogged = daysLogged + carryForwardCount;
+      const paidPct = Math.min(100, (daysLogged / sheetTotal) * 100);
+      const rollPct = Math.min(100 - paidPct, (carryForwardCount / sheetTotal) * 100);
+
+      document.getElementById('kpiGrandTotal').textContent = fmtMoney(calc.grandTotalPayable);
+      document.getElementById('kpiGrandSub').textContent = `Salary V1: ${fmtMoney(calc.totalSalaryV1)} + School: ${fmtMoney(calc.schoolSessionBonus)}`;
+
+      document.getElementById('kpiSheetTotal').textContent = totalSheetLogged;
+      document.getElementById('kpiSheetTarget').textContent = `/ ${sheetTotal} days`;
+      document.getElementById('kpiProgressBar').style.width = `${paidPct}%`;
+      document.getElementById('kpiRollProgressBar').style.width = `${rollPct}%`;
+
+      const badge = document.getElementById('kpiStatusBadge');
+      if (daysLogged >= basis && carryForwardCount >= cfDays) {
+        badge.textContent = '30-Day Full';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+      } else if (daysLogged >= basis) {
+        badge.textContent = `${basis} Paid Done`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700';
+      } else {
+        badge.textContent = `${Math.round((daysLogged / basis) * 100)}% Paid`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700';
+      }
+      document.getElementById('kpiDaysRemaining').textContent = `${daysLogged} / ${basis} Paid • ${carryForwardCount} / ${cfDays} Rolled`;
+
+      document.getElementById('kpiCarryCount').textContent = carryForwardCount;
+      document.getElementById('kpiCarryBasis').textContent = `/ ${cfDays} days`;
+      document.getElementById('kpiCarrySub').textContent = carryForwardCount > 0
+        ? `Days ${basis + 1}–${basis + carryForwardCount} roll into Period ${state.selectedPeriod + 1}`
+        : `Days ${basis + 1}–${sheetTotal} roll into Period ${state.selectedPeriod + 1}`;
+
+      document.getElementById('kpiExtraHrs').textContent = fmtNum(calc.totalExtraHours, 1);
+      document.getElementById('kpiTotalSessions').textContent = calc.totalSessionsUnder4 + calc.totalSessions4Plus;
+      document.getElementById('kpiSchoolHrs').textContent = fmtNum(calc.totalSchoolHours, 1);
+
+      document.getElementById('dashPeriodDateRange').textContent = calc.startDate
+        ? `${getPeriodLabel(calc.periodNo)} • ${formatDisplayDate(calc.startDate)} to ${formatDisplayDate(calc.endDate)}`
+        : `${getPeriodLabel(calc.periodNo)} • No entries logged yet`;
+
+      // Stacked Bar & Breakdown List
+      const parts = [
+        { label: 'Basic Salary', val: state.assumptions.basicSalary, color: 'bg-slate-800', dot: 'bg-slate-800' },
+        { label: `Extra Hours Pay (${fmtNum(calc.totalExtraHours, 2)} hrs)`, val: calc.extraHoursPay, color: 'bg-blue-600', dot: 'bg-blue-600' },
+        { label: `Sessions < 4 Bonus (${fmtNum(calc.sessionHoursUnder4, 1)} hrs)`, val: calc.sessionBonusUnder4, color: 'bg-indigo-500', dot: 'bg-indigo-500' },
+        { label: `Sessions >= 4 Bonus (${fmtNum(calc.sessionHours4Plus, 1)} hrs)`, val: calc.sessionBonus4Plus, color: 'bg-violet-500', dot: 'bg-violet-500' },
+        { label: `School Session Bonus (${fmtNum(calc.totalSchoolHours, 2)} hrs)`, val: calc.schoolSessionBonus, color: 'bg-emerald-500', dot: 'bg-emerald-500' },
+      ];
+      const total = Math.max(calc.grandTotalPayable, 1);
+
+      document.getElementById('dashSalaryBar').innerHTML = parts
+        .filter(p => p.val > 0)
+        .map(p => `<div class="${p.color} h-full" style="width:${(p.val / total) * 100}%" title="${p.label}: ${fmtMoney(p.val)}"></div>`)
+        .join('');
+
+      document.getElementById('dashBreakdownList').innerHTML = parts.map(p => `
+        <div class="flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full ${p.dot}"></span>
+            <span class="text-slate-600 font-medium">${p.label}</span>
+          </div>
+          <span class="font-bold text-slate-900">${fmtMoney(p.val)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('dashGrandTotalRow').textContent = fmtMoney(calc.grandTotalPayable);
+
+      // Recent Entries Mini-List
+      const recent = [...enriched].reverse().slice(0, 5);
+      document.getElementById('dashRecentList').innerHTML = recent.length
+        ? recent.map(e => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <div class="text-xs font-bold text-slate-900">${formatDisplayDate(e.date)} <span class="text-slate-400 font-normal">(${e.dayName.slice(0, 3)})</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(e.location)} • P${e.periodNo} Day ${String(e.dayInPeriod).padStart(2, '0')}</div>
+              </div>
+              <div class="text-right text-[11px] font-semibold text-slate-700">
+                ${e.schoolMinutes > 0 ? `<div>${fmtNum(e.schoolHours, 1)}h school</div>` : ''}
+                ${(e.sessionsUnder4 + e.sessions4Plus) > 0 ? `<div class="text-indigo-600">${e.sessionsUnder4 + e.sessions4Plus} sess</div>` : ''}
+                ${e.extraHours > 0 ? `<div class="text-blue-600">+${e.extraHours}h extra</div>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400 text-center py-4">No entries logged yet.</p>`;
+    }
+
+    // ==================== RENDER: WORK LOG (30-DAY STRUCTURE) ====================
+    function renderWorkLog() {
+      const { basis, cfDays, sheetTotal, paidEntries, rolledEntries } = getPeriodSheetData(state.selectedPeriod);
+      const showEmpty = document.getElementById('toggleEmptySlots').checked;
+
+      const locSel = document.getElementById('logLocationFilter');
+      const prevLoc = locSel.value;
+      locSel.innerHTML = `<option value="all">All Locations</option>` +
+        state.settings.locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join('');
+      if ([...locSel.options].some(o => o.value === prevLoc)) locSel.value = prevLoc;
+
+      const search = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
+      const locFilter = locSel.value;
+
+      const matchesFilter = (e) => {
+        if (locFilter !== 'all' && e.location !== locFilter) return false;
+        if (search) {
+          const hay = `${e.dayIdStr} ${formatDisplayDate(e.date)} ${e.date} ${e.dayName} ${e.location} ${e.notes} ${e.cycleStatus}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      };
+
+      const filteredPaid = paidEntries.filter(matchesFilter);
+      const filteredRolled = rolledEntries.filter(matchesFilter);
+
+      const paidRem = Math.max(0, basis - paidEntries.length);
+      document.getElementById('secATitle').textContent = `SECTION A: PAID WORKING DAYS (DAY ID 01 – ${String(basis).padStart(2, '0')})`;
+      document.getElementById('secABadge').textContent = `${paidEntries.length} / ${basis} logged${paidRem > 0 ? `, ${paidRem} remaining` : ' (Complete)'}`;
+
+      document.getElementById('secBTitle').textContent = `SECTION B: ROLLED TO NEXT MONTH — CARRY-FORWARD (DAY ID ${String(basis + 1).padStart(2, '0')} – ${String(sheetTotal).padStart(2, '0')})`;
+      document.getElementById('secBBadge').textContent = `${rolledEntries.length} / ${cfDays} logged`;
+
+      const buildRowHtml = (e) => {
+        const hasNote = Boolean(e.notes && e.notes.trim().length > 0);
+        let statusPill = '';
+        if (e.isRolled) {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Rolled to Next Month</span>`;
+        } else if (e.isCarriedIn) {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">Carried In (Paid)</span>`;
+        } else {
+          statusPill = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Paid (Current)</span>`;
+        }
+
+        return `
+          <tr class="${hasNote ? 'bg-[#FFF8E7] font-bold text-slate-900' : 'hover:bg-slate-50/80'} transition">
+            <td class="py-3 px-3 text-center text-xs font-bold text-slate-700">${e.dayIdStr}</td>
+            <td class="py-3 px-3 whitespace-nowrap ${hasNote ? 'text-slate-900' : 'text-slate-600'}">${e.dayName}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">${formatDisplayDate(e.date)}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${escapeHtml(e.location)}</span></td>
+            <td class="py-3 px-3 text-right ${e.extraHours > 0 ? 'text-blue-700 font-bold' : (hasNote ? 'text-slate-900' : 'text-slate-400')}">${fmtNum(e.extraHours, 2)}</td>
+            <td class="py-3 px-3 text-right ${e.sessionsUnder4 > 0 ? 'text-indigo-700 font-bold' : (hasNote ? 'text-slate-900' : 'text-slate-400')}">${e.sessionsUnder4}</td>
+            <td class="py-3 px-3 text-right ${e.sessions4Plus > 0 ? 'text-violet-700 font-bold' : (hasNote ? 'text-slate-900' : 'text-slate-400')}">${e.sessions4Plus}</td>
+            <td class="py-3 px-3 text-right ${e.schoolMinutes > 0 ? 'text-emerald-700 font-bold' : (hasNote ? 'text-slate-900' : 'text-slate-400')}">${e.schoolMinutes}</td>
+            <td class="py-3 px-3 text-right ${hasNote ? 'text-slate-900' : 'text-slate-600'}">${fmtNum(e.schoolHours, 2)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusPill}</td>
+            <td class="py-3 px-3 text-xs ${hasNote ? 'text-amber-950 font-bold' : 'text-slate-500'} max-w-xs" title="${escapeHtml(e.notes)}">${escapeHtml(e.notes) || '—'}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button onclick="openDayModal('${e.id}')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 mr-2.5">Edit</button>
+              <button onclick="confirmDeleteEntry('${e.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800">Delete</button>
+            </td>
+          </tr>
+        `;
+      };
+
+      const buildEmptyRowHtml = (dayNum, label) => `
+        <tr class="bg-slate-50/40 text-slate-400 italic text-xs">
+          <td class="py-2.5 px-3 text-center font-semibold">${String(dayNum).padStart(2, '0')}</td>
+          <td colspan="8" class="py-2.5 px-3">— Empty slot (${label}) —</td>
+          <td class="py-2.5 px-3">${label}</td>
+          <td colspan="2" class="py-2.5 px-4 text-right">
+            <button onclick="openDayModal()" class="text-blue-500 hover:text-blue-700 font-semibold not-italic">+ Log Day</button>
+          </td>
+        </tr>
+      `;
+
+      // Section A
+      const paidBody = document.getElementById('paidTableBody');
+      const paidFoot = document.getElementById('paidTableFoot');
+      let paidHtml = filteredPaid.map(buildRowHtml).join('');
+      if (showEmpty && !search && locFilter === 'all') {
+        for (let d = paidEntries.length + 1; d <= basis; d++) {
+          paidHtml += buildEmptyRowHtml(d, 'Paid Slot');
+        }
+      }
+      paidBody.innerHTML = paidHtml || `<tr><td colspan="12" class="py-8 text-center text-slate-400 text-sm">No paid working days logged for this period yet.</td></tr>`;
+
+      const pExtra = filteredPaid.reduce((s, e) => s + Number(e.extraHours || 0), 0);
+      const pS3 = filteredPaid.reduce((s, e) => s + Number(e.sessionsUnder4 || 0), 0);
+      const pS4 = filteredPaid.reduce((s, e) => s + Number(e.sessions4Plus || 0), 0);
+      const pMin = filteredPaid.reduce((s, e) => s + Number(e.schoolMinutes || 0), 0);
+      paidFoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-4">SUBTOTAL — FIRST ${basis} PAID DAYS (${filteredPaid.length} logged)</td>
+          <td class="py-3 px-3 text-right">${fmtNum(pExtra, 2)}</td>
+          <td class="py-3 px-3 text-right">${pS3}</td>
+          <td class="py-3 px-3 text-right">${pS4}</td>
+          <td class="py-3 px-3 text-right">${pMin}</td>
+          <td class="py-3 px-3 text-right">${fmtNum(pMin / 60, 2)}</td>
+          <td colspan="3" class="py-3 px-4"></td>
+        </tr>
+      `;
+
+      // Section B
+      const rolledBody = document.getElementById('rolledTableBody');
+      const rolledFoot = document.getElementById('rolledTableFoot');
+      let rolledHtml = filteredRolled.map(buildRowHtml).join('');
+      if (showEmpty && !search && locFilter === 'all') {
+        for (let d = basis + rolledEntries.length + 1; d <= sheetTotal; d++) {
+          rolledHtml += buildEmptyRowHtml(d, 'Carry-Forward Slot');
+        }
+      }
+      rolledBody.innerHTML = rolledHtml || `<tr><td colspan="12" class="py-6 text-center text-xs text-amber-800/70">No carry-forward days logged yet. Working days added after Day ${basis} will appear here as Days ${basis + 1}–${sheetTotal}.</td></tr>`;
+
+      const rExtra = filteredRolled.reduce((s, e) => s + Number(e.extraHours || 0), 0);
+      const rS3 = filteredRolled.reduce((s, e) => s + Number(e.sessionsUnder4 || 0), 0);
+      const rS4 = filteredRolled.reduce((s, e) => s + Number(e.sessions4Plus || 0), 0);
+      const rMin = filteredRolled.reduce((s, e) => s + Number(e.schoolMinutes || 0), 0);
+      rolledFoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-4">SUBTOTAL — ${cfDays} DAYS ROLLED TO NEXT MONTH (${filteredRolled.length} logged)</td>
+          <td class="py-3 px-3 text-right">${fmtNum(rExtra, 2)}</td>
+          <td class="py-3 px-3 text-right">${rS3}</td>
+          <td class="py-3 px-3 text-right">${rS4}</td>
+          <td class="py-3 px-3 text-right">${rMin}</td>
+          <td class="py-3 px-3 text-right">${fmtNum(rMin / 60, 2)}</td>
+          <td colspan="3" class="py-3 px-4"></td>
+        </tr>
+      `;
+
+      document.getElementById('sheetTotalTitle').textContent = `${sheetTotal}-Day Sheet Total (${basis} Paid + ${cfDays} Carry-Forward)`;
+      document.getElementById('sum30Days').textContent = `${filteredPaid.length + filteredRolled.length} / ${sheetTotal}`;
+      document.getElementById('sum30Extra').textContent = fmtNum(pExtra + rExtra, 2);
+      document.getElementById('sum30S3').textContent = pS3 + rS3;
+      document.getElementById('sum30S4').textContent = pS4 + rS4;
+      document.getElementById('sum30School').textContent = `${fmtNum((pMin + rMin) / 60, 2)} h`;
+    }
+
+    // ==================== RENDER: SALARY V1 ====================
+    function renderSalaryV1(calc) {
+      const a = state.assumptions;
+      Object.keys(a).forEach(key => {
+        const el = document.getElementById(`inp_${key}`);
+        if (el) el.value = a[key];
+      });
+
+      document.getElementById('salPeriodBadge').textContent = `${getPeriodLabel(calc.periodNo)} (${calc.daysLogged}/${calc.basis} Paid Days)`;
+
+      document.getElementById('salDerivedRates').innerHTML = [
+        ['Standard Hourly Rate (Basic / Days / Hrs)', fmtMoney(calc.hourlyRate)],
+        [`Overtime Hourly Rate (${a.overtimeMultiplier}× Hourly)`, fmtMoney(calc.overtimeRate)],
+        ['Session Hourly Rate (< 4 students)', `${fmtMoney(calc.sessionHourlyUnder4)} / hr`],
+        ['Session Hourly Rate (>= 4 students)', `${fmtMoney(calc.sessionHourly4Plus)} / hr`],
+        ['School Session Hourly Rate', `${fmtMoney(calc.schoolHourlyRate)} / hr`],
+      ].map(([label, val]) => `
+        <div class="py-2.5 flex items-center justify-between">
+          <span class="text-slate-600">${label}</span>
+          <span class="font-bold text-slate-900">${val}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('salPeriodTotals').innerHTML = [
+        ['Paid Working Days Included', `${calc.daysLogged} / ${calc.basis} days`],
+        ['Total Extra Hours', `${fmtNum(calc.totalExtraHours, 2)} hrs`],
+        ['Sessions (< 4 students)', `${calc.totalSessionsUnder4} sess (${fmtNum(calc.sessionHoursUnder4, 2)} hrs)`],
+        ['Sessions (>= 4 students)', `${calc.totalSessions4Plus} sess (${fmtNum(calc.sessionHours4Plus, 2)} hrs)`],
+        ['School Sessions', `${calc.totalSchoolMinutes} min (${fmtNum(calc.totalSchoolHours, 2)} hrs)`],
+      ].map(([label, val]) => `
+        <div class="py-2.5 flex items-center justify-between">
+          <span class="text-slate-600">${label}</span>
+          <span class="font-bold text-slate-900">${val}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('salPayBreakdown').innerHTML = [
+        ['Basic Salary', fmtMoney(a.basicSalary), false],
+        ['Extra Hours Pay', fmtMoney(calc.extraHoursPay), false],
+        ['Session Bonus (< 4 students — Pro-Rata)', fmtMoney(calc.sessionBonusUnder4), false],
+        ['Session Bonus (>= 4 students — Pro-Rata)', fmtMoney(calc.sessionBonus4Plus), false],
+        ['Total Salary (Version 1)', fmtMoney(calc.totalSalaryV1), true],
+        ['School Session Bonus', fmtMoney(calc.schoolSessionBonus), false],
+      ].map(([label, val, bold]) => `
+        <div class="py-2.5 flex items-center justify-between ${bold ? 'bg-slate-50 px-2.5 -mx-2.5 rounded-lg font-bold text-slate-900' : ''}">
+          <span class="${bold ? 'text-slate-900' : 'text-slate-600'}">${label}</span>
+          <span class="font-bold ${bold ? 'text-blue-700' : 'text-slate-900'}">${val}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('salGrandTotal').textContent = fmtMoney(calc.grandTotalPayable);
+    }
+
+    function updateAssumption(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      state.assumptions[key] = num;
+      saveState();
+      renderAll();
+      showToast('Salary V1 assumption updated', 'success');
+    }
+
+    // ==================== RENDER: SETTINGS & HISTORY ====================
+    function renderSettings(totalPeriods) {
+      document.getElementById('set_salaryBasisDays').value = state.settings.salaryBasisDays || 22;
+      document.getElementById('set_carryForwardDays').value = state.settings.carryForwardDays ?? 8;
+      document.getElementById('set_periodLabelInput').value =
+        (state.settings.periodLabels && state.settings.periodLabels[state.selectedPeriod]) || '';
+
+      document.getElementById('locationsList').innerHTML = state.settings.locations.map(loc => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">
+          <span>${escapeHtml(loc)}</span>
+          ${state.settings.locations.length > 1 ? `<button onclick="removeLocation('${escapeHtml(loc)}')" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>` : ''}
+        </span>
+      `).join('');
+
+      const histBody = document.getElementById('periodHistoryBody');
+      let rowsHtml = '';
+      for (let p = 1; p <= totalPeriods; p++) {
+        const c = calculatePeriodSalary(p);
+        const isCurrent = p === state.selectedPeriod;
+        rowsHtml += `
+          <tr class="${isCurrent ? 'bg-blue-50/50' : 'hover:bg-slate-50'}">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(getPeriodLabel(p))}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${c.startDate ? `${formatDisplayDate(c.startDate)} – ${formatDisplayDate(c.endDate)}` : '—'}</td>
+            <td class="py-3 px-3 text-center text-xs font-semibold">${c.daysLogged}/${c.basis} <span class="text-amber-600">(+${c.carryForwardCount})</span></td>
+            <td class="py-3 px-3 text-right">${fmtNum(c.totalExtraHours, 2)}</td>
+            <td class="py-3 px-3 text-right">${c.totalSessionsUnder4} / ${c.totalSessions4Plus}</td>
+            <td class="py-3 px-3 text-right">${fmtNum(c.totalSchoolHours, 2)}</td>
+            <td class="py-3 px-3 text-right font-semibold">${fmtMoney(c.totalSalaryV1)}</td>
+            <td class="py-3 px-3 text-right font-semibold">${fmtMoney(c.schoolSessionBonus)}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-emerald-700">${fmtMoney(c.grandTotalPayable)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="changeSelectedPeriod(${p}); switchTab('dashboard');" class="text-xs font-semibold text-blue-600 hover:underline">View</button>
+            </td>
+          </tr>
+        `;
+      }
+      histBody.innerHTML = rowsHtml;
+    }
+
+    function updateSetting(key, val) {
+      const num = parseInt(val, 10);
+      if (isNaN(num) || num < 0) return;
+      if (key === 'salaryBasisDays' && num < 1) return;
+      state.settings[key] = num;
+      saveState();
+      renderAll();
+      showToast('Cycle setting updated', 'success');
+    }
+
+    function savePeriodLabel() {
+      const val = document.getElementById('set_periodLabelInput').value.trim();
+      if (!state.settings.periodLabels) state.settings.periodLabels = {};
+      if (val) state.settings.periodLabels[state.selectedPeriod] = val;
+      else delete state.settings.periodLabels[state.selectedPeriod];
+      saveState();
+      renderAll();
+      showToast('Period label saved', 'success');
+    }
+
+    function addLocationFromSettings() {
+      const inp = document.getElementById('newLocationInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.settings.locations.includes(val)) {
+        state.settings.locations.push(val);
+        saveState();
+        renderAll();
+        showToast(`Location "${val}" added`, 'success');
+      }
+      inp.value = '';
+    }
+
+    function removeLocation(loc) {
+      state.settings.locations = state.settings.locations.filter(l => l !== loc);
+      saveState();
+      renderAll();
+      showToast(`Location "${loc}" removed`, 'info');
+    }
+
+    // ==================== ADD / EDIT DAY MODAL ====================
+    function populateModalLocations(selectedVal) {
+      const sel = document.getElementById('f_location');
+      sel.innerHTML = state.settings.locations
+        .map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`)
+        .join('');
+      if (selectedVal && state.settings.locations.includes(selectedVal)) {
+        sel.value = selectedVal;
+      }
+    }
+
+    function openDayModal(editId = null) {
+      const modal = document.getElementById('dayModal');
+      document.getElementById('dayForm').reset();
+      document.getElementById('duplicateWarning').classList.add('hidden');
+
+      if (editId) {
+        const entry = state.entries.find(e => e.id === editId);
+        if (!entry) return;
+        document.getElementById('modalTitle').textContent = 'Edit Working Day';
+        document.getElementById('entryId').value = entry.id;
+        document.getElementById('f_date').value = entry.date;
+        populateModalLocations(entry.location);
+        document.getElementById('f_extraHours').value = entry.extraHours;
+        document.getElementById('f_sessionsUnder4').value = entry.sessionsUnder4;
+        document.getElementById('f_sessions4Plus').value = entry.sessions4Plus;
+        document.getElementById('f_schoolMinutes').value = entry.schoolMinutes;
+        document.getElementById('f_notes').value = entry.notes || '';
+      } else {
+        document.getElementById('modalTitle').textContent = '+ Add New Working Day';
+        document.getElementById('entryId').value = '';
+        document.getElementById('f_date').value = new Date().toISOString().split('T')[0];
+        populateModalLocations(state.settings.locations[0]);
+      }
+
+      updateSchoolPreview();
+      checkDuplicateDate();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateSchoolPreview() {
+      const mins = parseFloat(document.getElementById('f_schoolMinutes').value) || 0;
+      document.getElementById('f_schoolPreview').textContent = `= ${fmtNum(mins / 60, 2)} hours`;
+    }
+
+    function checkDuplicateDate() {
+      const dateVal = document.getElementById('f_date').value;
+      const editId = document.getElementById('entryId').value;
+      document.getElementById('f_dayPreview').textContent = dateVal ? `Day: ${getDayName(dateVal)}` : '';
+      const dup = state.entries.find(e => e.date === dateVal && e.id !== editId);
+      document.getElementById('duplicateWarning').classList.toggle('hidden', !dup);
+    }
+
+    function loadExistingDateForEdit() {
+      const dateVal = document.getElementById('f_date').value;
+      const dup = state.entries.find(e => e.date === dateVal);
+      if (dup) openDayModal(dup.id);
+    }
+
+    function addInlineLocation() {
+      const inp = document.getElementById('f_inlineLoc');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.settings.locations.includes(val)) {
+        state.settings.locations.push(val);
+        saveState();
+      }
+      populateModalLocations(val);
+      inp.value = '';
+      showToast(`Location "${val}" added`, 'success');
+    }
+
+    function saveDayEntry(event) {
+      event.preventDefault();
+      const editId = document.getElementById('entryId').value;
+      const dateVal = document.getElementById('f_date').value;
+
+      const dup = state.entries.find(e => e.date === dateVal && e.id !== editId);
+      if (dup) {
+        showToast('Duplicate date detected — click "Edit Existing" instead.', 'error');
+        return;
+      }
+
+      const payload = {
+        id: editId || `day-${Date.now()}`,
+        date: dateVal,
+        location: document.getElementById('f_location').value,
+        extraHours: parseFloat(document.getElementById('f_extraHours').value) || 0,
+        sessionsUnder4: parseInt(document.getElementById('f_sessionsUnder4').value, 10) || 0,
+        sessions4Plus: parseInt(document.getElementById('f_sessions4Plus').value, 10) || 0,
+        schoolMinutes: parseInt(document.getElementById('f_schoolMinutes').value, 10) || 0,
+        notes: document.getElementById('f_notes').value.trim(),
+      };
+
+      if (editId) {
+        const idx = state.entries.findIndex(e => e.id === editId);
+        if (idx !== -1) state.entries[idx] = payload;
+      } else {
+        state.entries.push(payload);
+      }
+
+      // Auto-open the next period's sheet as soon as a saved day lands in
+      // a later period than the one on screen (e.g. day 23 starts Period 2).
+      const entryPeriod = getPeriodForEntryId(payload.id);
+      const openedNewPeriod = entryPeriod !== null && entryPeriod > state.selectedPeriod;
+      if (openedNewPeriod) state.selectedPeriod = entryPeriod;
+
+      saveState();
+      closeDayModal();
+      renderAll();
+
+      if (openedNewPeriod) {
+        showToast(`Period ${entryPeriod} started — new sheet opened`, 'success');
+      } else {
+        showToast(editId ? 'Working day updated' : 'New working day saved', 'success');
+      }
+    }
+
+    // ==================== DELETE & RESET CONFIRMATIONS ====================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function confirmDeleteEntry(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+      openConfirmModal(
+        'Delete Working Day',
+        `Are you sure you want to delete the entry for ${formatDisplayDate(entry.date)} (${entry.location})?`,
+        () => {
+          state.entries = state.entries.filter(e => e.id !== id);
+          saveState();
+          renderAll();
+          showToast('Entry deleted', 'info');
+        }
+      );
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal(
+        'Reset to Default Data',
+        'This will erase all entries, settings and salary assumptions on every device and start from empty defaults. Export a JSON backup first if you might need this data.',
+        () => {
+          state = { ...cloneObj(DEFAULT_STATE), activeTab: state.activeTab };
+          markExplicitOverwrite();
+          saveState();
+          renderAll();
+          showToast('Tracker reset to default data', 'info');
+        }
+      );
+    }
+
+    // ==================== BACKUP JSON EXPORT & IMPORT ====================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Smart_Work_Log_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.entries)) throw new Error('Invalid backup format');
+          const keepTab = state.activeTab;
+          state = normalizeState(parsed);
+          state.activeTab = keepTab;
+          markExplicitOverwrite();
+          saveState();
+          renderAll();
+          showToast('Backup restored successfully', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== 30-DAY HR EXCEL (.xlsx) EXPORT (ExcelJS — ZERO SALARY DATA) ====================
+    async function exportHRExcel() {
+      if (typeof ExcelJS === 'undefined') {
+        showToast('ExcelJS library failed to load', 'error');
+        return;
+      }
+
+      try {
+        const { basis, cfDays, sheetTotal, paidEntries, rolledEntries } = getPeriodSheetData(state.selectedPeriod);
+        const customLabel = (state.settings.periodLabels && state.settings.periodLabels[state.selectedPeriod]) || `Period ${state.selectedPeriod}`;
+        const safeFilePeriod = customLabel.replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Smart Work Log';
+        wb.created = new Date();
+
+        const ws = wb.addWorksheet(`HR Work Log (${sheetTotal} Days)`, {
+          views: [{ state: 'frozen', ySplit: 5 }],
+          pageSetup: {
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 1,
+            paperSize: 9,
+          },
+        });
+
+        ws.columns = [
+          { key: 'dayId', width: 9 },
+          { key: 'day', width: 13 },
+          { key: 'date', width: 13 },
+          { key: 'location', width: 11 },
+          { key: 'extra', width: 12 },
+          { key: 'sUnder4', width: 14 },
+          { key: 's4Plus', width: 14 },
+          { key: 'schoolMin', width: 13 },
+          { key: 'schoolHrs', width: 13 },
+          { key: 'status', width: 20 },
+          { key: 'notes', width: 44 },
+        ];
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+          left: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+          bottom: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+          right: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+        };
+
+        // Row 1: Title Banner
+        ws.mergeCells('A1:K1');
+        const r1 = ws.getCell('A1');
+        r1.value = `${sheetTotal}-DAY WORK LOG — ${customLabel.toUpperCase()} (HR SUBMISSION)`;
+        r1.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B365D' } };
+        r1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        ws.getRow(1).height = 30;
+
+        // Row 2: Subtitle
+        ws.mergeCells('A2:K2');
+        const r2 = ws.getCell('A2');
+        r2.value = `Cycle Structure: ${sheetTotal} Days = ${basis} Paid + ${cfDays} Rolled to Next Month  |  Bold highlighted rows contain notes`;
+        r2.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FFE2E8F0' } };
+        r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+        r2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        ws.getRow(2).height = 20;
+
+        // Row 3: Metadata Bar
+        ws.mergeCells('A3:C3');
+        ws.getCell('A3').value = `Period: ${customLabel}`;
+        ws.mergeCells('D3:F3');
+        ws.getCell('D3').value = `Paid Days Logged: ${paidEntries.length} / ${basis}`;
+        ws.mergeCells('G3:I3');
+        ws.getCell('G3').value = `Rolled Days Logged: ${rolledEntries.length} / ${cfDays}`;
+        ws.mergeCells('J3:K3');
+        ws.getCell('J3').value = `Total Logged: ${paidEntries.length + rolledEntries.length} / ${sheetTotal}`;
+        ws.getRow(3).height = 22;
+        for (let c = 1; c <= 11; c++) {
+          const cell = ws.getRow(3).getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E293B' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          cell.border = thinBorder;
+        }
+
+        // Row 4: Spacer
+        ws.getRow(4).height = 6;
+
+        // Row 5: Column Headers
+        const headers = [
+          'Day ID', 'Day', 'Date', 'Location', 'Extra Hours',
+          'Sessions (<=3)', 'Sessions (>=4)', 'School (Min)', 'School (Hrs)', 'Cycle Status', 'Notes',
+        ];
+        const headerRow = ws.getRow(5);
+        headerRow.values = headers;
+        headerRow.height = 24;
+        headerRow.eachCell((cell, colNumber) => {
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B365D' } };
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal: colNumber === 11 ? 'left' : (colNumber >= 5 && colNumber <= 9 ? 'right' : 'center'),
+          };
+          cell.border = thinBorder;
+        });
+
+        let rIdx = 6;
+
+        const writeDayRow = (dayNum, entry, defaultStatus, zebraHex) => {
+          const row = ws.getRow(rIdx);
+          const dayIdStr = String(dayNum).padStart(2, '0');
+          const hasNote = Boolean(entry && entry.notes && entry.notes.trim().length > 0);
+
+          if (entry) {
+            const statusText = entry.isCarriedIn ? 'Carried In -> Paid' : entry.cycleStatus;
+            row.values = [
+              dayIdStr,
+              entry.dayName,
+              formatDisplayDate(entry.date),
+              entry.location,
+              Number(entry.extraHours || 0),
+              Number(entry.sessionsUnder4 || 0),
+              Number(entry.sessions4Plus || 0),
+              Number(entry.schoolMinutes || 0),
+              { formula: `IF(H${rIdx}="","",H${rIdx}/60)` },
+              statusText,
+              entry.notes || '',
+            ];
+            const noteLines = hasNote ? Math.ceil(entry.notes.length / 42) : 1;
+            row.height = Math.max(19, noteLines * 14 + 5);
+          } else {
+            row.values = [
+              dayIdStr, '', '', '', '', '', '', '',
+              { formula: `IF(H${rIdx}="","",H${rIdx}/60)` },
+              defaultStatus, '',
+            ];
+            row.height = 19;
+          }
+
+          const bgHex = hasNote ? 'FFFFF8E7' : (dayNum % 2 === 0 ? zebraHex : 'FFFFFFFF');
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            if (colNumber > 11) return;
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: hasNote,
+              color: { argb: entry ? 'FF0F172A' : 'FF94A3B8' },
+            };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgHex } };
+            cell.border = thinBorder;
+
+            if (colNumber === 1 || colNumber === 3 || colNumber === 4 || colNumber === 10) {
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            } else if (colNumber === 2) {
+              cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            } else if (colNumber >= 5 && colNumber <= 9) {
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            } else if (colNumber === 11) {
+              cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            }
+
+            if (colNumber === 5 || colNumber === 9) cell.numFmt = '0.00';
+            if (colNumber === 6 || colNumber === 7 || colNumber === 8) cell.numFmt = '#,##0';
+          });
+
+          rIdx++;
+        };
+
+        // SECTION 1: PAID WORKING DAYS (01 - 22)
+        ws.mergeCells(`A${rIdx}:K${rIdx}`);
+        const sec1 = ws.getCell(`A${rIdx}`);
+        sec1.value = `SECTION 1: PAID WORKING DAYS (DAYS 01 – ${String(basis).padStart(2, '0')})`;
+        sec1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        sec1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2C4D75' } };
+        sec1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        ws.getRow(rIdx).height = 22;
+        rIdx++;
+
+        const sec1Start = rIdx;
+        for (let d = 1; d <= basis; d++) {
+          writeDayRow(d, paidEntries[d - 1] || null, '', 'FFF7F9FC');
+        }
+        const sec1End = rIdx - 1;
+
+        // Subtotal Row 1
+        const sub1RowIdx = rIdx;
+        const sub1 = ws.getRow(sub1RowIdx);
+        ws.mergeCells(`A${sub1RowIdx}:D${sub1RowIdx}`);
+        sub1.getCell(1).value = `SUBTOTAL — FIRST ${basis} PAID DAYS`;
+        sub1.getCell(5).value = { formula: `SUM(E${sec1Start}:E${sec1End})` };
+        sub1.getCell(6).value = { formula: `SUM(F${sec1Start}:F${sec1End})` };
+        sub1.getCell(7).value = { formula: `SUM(G${sec1Start}:G${sec1End})` };
+        sub1.getCell(8).value = { formula: `SUM(H${sec1Start}:H${sec1End})` };
+        sub1.getCell(9).value = { formula: `SUM(I${sec1Start}:I${sec1End})` };
+        sub1.getCell(10).value = `${paidEntries.length} / ${basis} Days`;
+        sub1.getCell(11).value = '';
+        sub1.height = 23;
+        for (let c = 1; c <= 11; c++) {
+          const cell = sub1.getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E1F2' } };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF1B365D' } },
+            left: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+            bottom: { style: 'double', color: { argb: 'FF1B365D' } },
+            right: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+          };
+          cell.alignment = { vertical: 'middle', horizontal: c >= 5 && c <= 9 ? 'right' : (c === 10 ? 'center' : 'left'), indent: c === 1 ? 1 : 0 };
+          if (c === 5 || c === 9) cell.numFmt = '0.00';
+          if (c === 6 || c === 7 || c === 8) cell.numFmt = '#,##0';
+        }
+        rIdx++;
+
+        // SECTION 2: ROLLED TO NEXT MONTH (23 - 30)
+        ws.mergeCells(`A${rIdx}:K${rIdx}`);
+        const sec2 = ws.getCell(`A${rIdx}`);
+        sec2.value = `SECTION 2: ROLLED TO NEXT MONTH — CARRY-FORWARD (DAYS ${String(basis + 1).padStart(2, '0')} – ${String(sheetTotal).padStart(2, '0')})`;
+        sec2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        sec2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF8A5A00' } };
+        sec2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        ws.getRow(rIdx).height = 22;
+        rIdx++;
+
+        const sec2Start = rIdx;
+        for (let i = 0; i < cfDays; i++) {
+          writeDayRow(basis + i + 1, rolledEntries[i] || null, '', 'FFFEFCE8');
+        }
+        const sec2End = rIdx - 1;
+
+        // Subtotal Row 2
+        const sub2RowIdx = rIdx;
+        const sub2 = ws.getRow(sub2RowIdx);
+        ws.mergeCells(`A${sub2RowIdx}:D${sub2RowIdx}`);
+        sub2.getCell(1).value = `SUBTOTAL — ${cfDays} DAYS ROLLED TO NEXT MONTH`;
+        if (cfDays > 0) {
+          sub2.getCell(5).value = { formula: `SUM(E${sec2Start}:E${sec2End})` };
+          sub2.getCell(6).value = { formula: `SUM(F${sec2Start}:F${sec2End})` };
+          sub2.getCell(7).value = { formula: `SUM(G${sec2Start}:G${sec2End})` };
+          sub2.getCell(8).value = { formula: `SUM(H${sec2Start}:H${sec2End})` };
+          sub2.getCell(9).value = { formula: `SUM(I${sec2Start}:I${sec2End})` };
+        } else {
+          for (let c = 5; c <= 9; c++) sub2.getCell(c).value = 0;
+        }
+        sub2.getCell(10).value = `${rolledEntries.length} / ${cfDays} Days`;
+        sub2.getCell(11).value = '';
+        sub2.height = 23;
+        for (let c = 1; c <= 11; c++) {
+          const cell = sub2.getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF78350F' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } };
+          cell.border = thinBorder;
+          cell.alignment = { vertical: 'middle', horizontal: c >= 5 && c <= 9 ? 'right' : (c === 10 ? 'center' : 'left'), indent: c === 1 ? 1 : 0 };
+          if (c === 5 || c === 9) cell.numFmt = '0.00';
+          if (c === 6 || c === 7 || c === 8) cell.numFmt = '#,##0';
+        }
+        rIdx++;
+
+        // GRAND TOTAL ROW (FULL 30-DAY SHEET)
+        const grandRowIdx = rIdx;
+        const grand = ws.getRow(grandRowIdx);
+        ws.mergeCells(`A${grandRowIdx}:D${grandRowIdx}`);
+        grand.getCell(1).value = `TOTAL — FULL ${sheetTotal}-DAY SHEET (${basis} PAID + ${cfDays} ROLLED)`;
+        grand.getCell(5).value = { formula: `E${sub1RowIdx}+E${sub2RowIdx}` };
+        grand.getCell(6).value = { formula: `F${sub1RowIdx}+F${sub2RowIdx}` };
+        grand.getCell(7).value = { formula: `G${sub1RowIdx}+G${sub2RowIdx}` };
+        grand.getCell(8).value = { formula: `H${sub1RowIdx}+H${sub2RowIdx}` };
+        grand.getCell(9).value = { formula: `I${sub1RowIdx}+I${sub2RowIdx}` };
+        grand.getCell(10).value = `${paidEntries.length + rolledEntries.length} / ${sheetTotal} Days`;
+        grand.getCell(11).value = '';
+        grand.height = 25;
+        for (let c = 1; c <= 11; c++) {
+          const cell = grand.getCell(c);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B365D' } };
+          cell.border = thinBorder;
+          cell.alignment = { vertical: 'middle', horizontal: c >= 5 && c <= 9 ? 'right' : (c === 10 ? 'center' : 'left'), indent: c === 1 ? 1 : 0 };
+          if (c === 5 || c === 9) cell.numFmt = '0.00';
+          if (c === 6 || c === 7 || c === 8) cell.numFmt = '#,##0';
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const filename = `HR_Work_Log_${sheetTotal}Days_${safeFilePeriod}.xlsx`;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filename}`, 'success');
+      } catch (err) {
+        console.error('ExcelJS Export Error:', err);
+        showToast('Failed to generate 30-Day HR Excel file', 'error');
+      }
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+      };
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${colors[type] || colors.info} transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+
+    // ==================== CLOUD SYNC (Supabase, per-user row) ====================
+    // entries/settings/assumptions sync; selectedPeriod/activeTab are
+    // per-device and never leave this browser.
+    let cloudReady = false;
+    let syncTimer = null;
+    let syncInFlight = false;
+    let explicitOverwritePending = false;
+    let cloudWarnedOnce = false;
+
+    function isCloudConfigured() {
+      return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+    }
+
+    function markExplicitOverwrite() { explicitOverwritePending = true; }
+
+    function syncPayload(fromState) {
+      const src = fromState || state;
+      return {
+        entries: cloneObj(src.entries || []),
+        settings: cloneObj(src.settings || {}),
+        assumptions: cloneObj(src.assumptions || {}),
+      };
+    }
+
+    function isEmptyData(data) {
+      return !data || !Array.isArray(data.entries) || data.entries.length === 0;
+    }
+
+    // Safety guard: a non-explicit push must never replace a non-empty
+    // cloud row with empty local data, nor overwrite a cloud row that is
+    // newer than the one this device last synced with (stale device).
+    function shouldBlockOverwrite(localData, cloudRow, meta, explicit) {
+      if (explicit || !cloudRow) return false;
+      if (!isEmptyData(cloudRow.data) && isEmptyData(localData)) return true;
+      const known = meta && meta.cloudUpdatedAt;
+      if (!known) return !isEmptyData(cloudRow.data);
+      return Boolean(cloudRow.updated_at && cloudRow.updated_at > known);
+    }
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+      catch (e) { return null; }
+    }
+    function setSession(sess) {
+      try {
+        if (sess) localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+      updateAuthUi();
+    }
+    function getSyncMeta() {
+      try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null') || {}; }
+      catch (e) { return {}; }
+    }
+    function setSyncMeta(meta) {
+      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta)); } catch (e) {}
+    }
+
+    function setSyncStatus(text, tone) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.textContent = text;
+      const tones = {
+        ok: 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700',
+        busy: 'px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700',
+        warn: 'px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800',
+        idle: 'px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600',
+      };
+      el.className = tones[tone] || tones.idle;
+    }
+
+    function updateAuthUi() {
+      const configured = isCloudConfigured();
+      const signedIn = configured &&
+        Boolean(getSession()?.access_token || getSession()?.refresh_token);
+      const gate = document.getElementById('authGate');
+      const showGate = configured && !signedIn && REQUIRE_SIGN_IN_WHEN_CONFIGURED;
+      if (gate) {
+        gate.classList.toggle('hidden', !showGate);
+        gate.classList.toggle('flex', showGate);
+      }
+      const banner = document.getElementById('cloudBanner');
+      if (banner) banner.classList.toggle('hidden', configured);
+      const out = document.getElementById('signOutBtn');
+      if (out) out.classList.toggle('hidden', !signedIn);
+      const inBtn = document.getElementById('signInHeaderBtn');
+      if (inBtn) inBtn.classList.toggle('hidden', !configured || signedIn);
+      const closeBtn = document.getElementById('authCloseBtn');
+      if (closeBtn) closeBtn.classList.toggle('hidden', REQUIRE_SIGN_IN_WHEN_CONFIGURED);
+      if (!configured) setSyncStatus('Local only — cloud not configured', 'idle');
+      else if (!signedIn) setSyncStatus('Signed out', 'idle');
+    }
+
+    function openAuthGate() {
+      if (!isCloudConfigured()) return;
+      const gate = document.getElementById('authGate');
+      if (gate) { gate.classList.remove('hidden'); gate.classList.add('flex'); }
+    }
+
+    function closeAuthGate() {
+      if (REQUIRE_SIGN_IN_WHEN_CONFIGURED && isCloudConfigured() &&
+          !getSession()?.access_token && !getSession()?.refresh_token) return;
+      const gate = document.getElementById('authGate');
+      if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+    }
+
+    async function supabaseFetch(path, opts = {}, allowRetry = true) {
+      const sess = getSession();
+      // Publishable keys are NOT JWTs: apikey header only. Authorization
+      // is sent solely with a real user access_token.
+      const headers = {
+        apikey: SUPABASE_CONFIG.anonKey,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {}),
+      };
+      if (sess?.access_token && !path.startsWith('/auth/v1/token')) {
+        headers.Authorization = 'Bearer ' + sess.access_token;
+      }
+      const res = await fetch(SUPABASE_CONFIG.url.replace(/\/+$/, '') + path, { ...opts, headers });
+      const text = await res.text();
+      if (res.status === 401 && allowRetry && !path.startsWith('/auth/v1/')) {
+        const fresh = await refreshSession(true);
+        if (fresh?.access_token) return supabaseFetch(path, opts, false);
+      }
+      if (!res.ok) throw new Error('Supabase ' + res.status + ': ' + text.slice(0, 200));
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (e) { return null; }
+    }
+
+    async function refreshSession(force) {
+      const sess = getSession();
+      if (!sess?.refresh_token) return sess;
+      if (!force && sess.expires_at && sess.expires_at * 1000 > Date.now() + 60000) return sess;
+      try {
+        const fresh = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST', body: JSON.stringify({ refresh_token: sess.refresh_token }),
+        }, false);
+        const merged = {
+          ...sess,
+          user: fresh.user || sess.user || null,
+          access_token: fresh.access_token,
+          refresh_token: fresh.refresh_token || sess.refresh_token,
+          expires_at: fresh.expires_at || Math.floor(Date.now() / 1000) + (fresh.expires_in || 3600),
+        };
+        setSession(merged);
+        return merged;
+      } catch (e) { return sess; }
+    }
+
+    async function ensureSessionUser() {
+      let sess = await refreshSession(false);
+      if (!sess?.access_token) return null;
+      if (sess.user?.id) return sess;
+      try {
+        const me = await supabaseFetch('/auth/v1/user');
+        if (me?.id) { sess = { ...sess, user: me }; setSession(sess); return sess; }
+      } catch (e) { /* offline or expired; caller handles */ }
+      return sess.user?.id ? sess : null;
+    }
+
+    async function fetchCloudRow(uid) {
+      const rows = await supabaseFetch(
+        `/rest/v1/work_log_state?user_id=eq.${uid}&select=data,updated_at`);
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    }
+
+    function adoptCloudRow(row) {
+      const keepPeriod = state.selectedPeriod;
+      const keepTab = state.activeTab;
+      state = normalizeState(row.data || {});
+      state.selectedPeriod = keepPeriod;
+      state.activeTab = keepTab;
+      explicitOverwritePending = false;
+      setSyncMeta({ cloudUpdatedAt: row.updated_at || null, dirty: false });
+      saveState({ localOnly: true });
+      setSyncStatus('Synced', 'ok');
+      renderAll();
+    }
+
+    function scheduleCloudSync() {
+      if (!isCloudConfigured()) { setSyncStatus('Local only — cloud not configured', 'idle'); return; }
+      const sess = getSession();
+      if (!sess?.access_token && !sess?.refresh_token) return;
+      const meta = getSyncMeta();
+      setSyncMeta({ ...meta, dirty: true });
+      if (!cloudReady) { setSyncStatus('Offline — saved on this device', 'warn'); return; }
+      setSyncStatus(navigator.onLine ? 'Syncing…' : 'Offline — saved on this device',
+        navigator.onLine ? 'busy' : 'warn');
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { pushCloud(); }, 800);
+    }
+
+    async function pushCloud() {
+      if (!isCloudConfigured() || syncInFlight || !cloudReady) return;
+      const sess = await ensureSessionUser();
+      if (!sess?.user?.id) { setSyncStatus('Offline — saved on this device', 'warn'); return; }
+      syncInFlight = true;
+      setSyncStatus('Syncing…', 'busy');
+      try {
+        const uid = sess.user.id;
+        const existing = await fetchCloudRow(uid);
+        const meta = getSyncMeta();
+        if (shouldBlockOverwrite(syncPayload(), existing, meta, explicitOverwritePending)) {
+          // Empty/stale local must not clobber the cloud: take cloud instead.
+          adoptCloudRow(existing);
+          showToast('Newer cloud data loaded — unsynced local changes were not pushed', 'info');
+          return;
+        }
+        const rows = await supabaseFetch('/rest/v1/work_log_state?on_conflict=user_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify({
+            user_id: uid,
+            data: syncPayload(),
+            updated_at: new Date().toISOString(),
+          }),
+        });
+        const saved = Array.isArray(rows) && rows.length ? rows[0] : null;
+        explicitOverwritePending = false;
+        setSyncMeta({ cloudUpdatedAt: saved?.updated_at || new Date().toISOString(), dirty: false });
+        setSyncStatus('Synced', 'ok');
+      } catch (e) {
+        console.error('Cloud sync failed:', e);
+        const meta = getSyncMeta();
+        setSyncMeta({ ...meta, dirty: true });
+        setSyncStatus('Offline — saved on this device', 'warn');
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    async function pullCloud() {
+      if (!isCloudConfigured()) return;
+      const sess = await ensureSessionUser();
+      if (!sess?.user?.id) { setSyncStatus('Offline — saved on this device', 'warn'); return; }
+      try {
+        const row = await fetchCloudRow(sess.user.id);
+        cloudReady = true;
+        const meta = getSyncMeta();
+        if (!row) { await pushCloud(); return; }
+        if (explicitOverwritePending || (meta.dirty && meta.cloudUpdatedAt === row.updated_at)) {
+          await pushCloud();
+          return;
+        }
+        if (meta.dirty && row.updated_at && meta.cloudUpdatedAt && row.updated_at > meta.cloudUpdatedAt) {
+          adoptCloudRow(row);
+          showToast('Newer cloud data loaded — unsynced local changes were not pushed', 'info');
+          return;
+        }
+        if (row.updated_at !== meta.cloudUpdatedAt) { adoptCloudRow(row); return; }
+        setSyncStatus('Synced', 'ok');
+      } catch (e) {
+        console.error('Cloud load failed:', e);
+        cloudReady = false;
+        setSyncStatus('Offline — saved on this device', 'warn');
+        if (!cloudWarnedOnce) {
+          cloudWarnedOnce = true;
+          showToast('Cloud sync unavailable — check connection and one-time SQL setup', 'error');
+        }
+      }
+    }
+
+    async function signIn(event) {
+      event.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('signInBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      try {
+        const data = await supabaseFetch('/auth/v1/token?grant_type=password', {
+          method: 'POST', body: JSON.stringify({ email, password }),
+        }, false);
+        if (!data?.access_token) throw new Error('invalid login credentials');
+        setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || '',
+          user: data.user || null,
+          expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+        });
+        document.getElementById('authPassword').value = '';
+        closeAuthGate();
+        showToast('Signed in', 'success');
+        await pullCloud();
+      } catch (e) {
+        const m = String(e?.message || e).toLowerCase();
+        errEl.textContent = m.includes('invalid login credentials')
+          ? 'Wrong email or password. If this is your first time, use Create account.'
+          : 'Sign-in failed. Check your connection and try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    }
+
+
+    async function signUp() {
+      if (!isCloudConfigured()) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('signUpBtn');
+      errEl.classList.add('hidden');
+      if (!email || !password) {
+        errEl.textContent = 'Enter an email and a password first, then tap Create account.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+      try {
+        const data = await supabaseFetch('/auth/v1/signup', {
+          method: 'POST', body: JSON.stringify({ email, password }),
+        }, false);
+        document.getElementById('authPassword').value = '';
+        if (data?.access_token) {
+          setSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            user: data.user || null,
+            expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          });
+          closeAuthGate();
+          showToast('Account created — signed in', 'success');
+          await pullCloud();
+        } else {
+          // Email confirmation is on in the cloud project: no session yet.
+          errEl.textContent = 'Account created. Check your email to confirm it, then sign in here.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (e) {
+        const m = String(e?.message || e).toLowerCase();
+        errEl.textContent = m.includes('already registered') || m.includes('already exists')
+          ? 'This email already has an account — sign in instead.'
+          : m.includes('password')
+            ? 'Password rejected — use a longer password and try again.'
+            : 'Could not create the account. Check your connection and try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create account';
+      }
+    }
+
+    async function signOut() {
+      try {
+        if (getSession()?.access_token) await supabaseFetch('/auth/v1/logout', { method: 'POST' }, false);
+      } catch (e) { /* local sign-out still applies */ }
+      cloudReady = false;
+      explicitOverwritePending = false;
+      setSession(null);
+      showToast('Signed out — data on this device is untouched', 'info');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!isCloudConfigured()) return;
+      if (!getSession()?.access_token && !getSession()?.refresh_token) return;
+      if (getSyncMeta().dirty && cloudReady) pushCloud();
+      else pullCloud();
+    });
+    window.addEventListener('online', () => {
+      if (!isCloudConfigured()) return;
+      if (getSyncMeta().dirty) { if (cloudReady) pushCloud(); else pullCloud(); }
+    });
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateAuthUi();
+      switchTab(state.activeTab || 'dashboard');
+      if (isCloudConfigured() && (getSession()?.access_token || getSession()?.refresh_token)) {
+        setSyncStatus('Syncing…', 'busy');
+        await pullCloud();
+      }
+    });
+  </script>
+</body>
+</html>
